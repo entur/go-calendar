@@ -7,7 +7,7 @@ Operations, CI and release material for the people who run this repository. User
 | Workflow | Jobs | When |
 |---|---|---|
 | `ci.yml` | `test (floor)`, `test (stable)`, `test-386`, `lint`, `vuln`, `fuzz (…)` ×4, `scripts`, `zizmor` | pull requests, pushes to `main`, weekly |
-| `codeql.yml` | `CodeQL (go)`, `CodeQL (actions)` on pull requests; the shared code-scan workflow on `main` and weekly | as stated |
+| `codeql.yml` | `CodeQL (go)`, `CodeQL (actions)` on the release-please pull request; the shared code-scan workflow on the release commit on `main` and on demand from `main` | once per release |
 | `scorecard.yml` | OpenSSF Scorecard | pushes to `main`, weekly |
 | `release.yml` | release-please, `verify-module`, tag audit | pushes to `main` |
 | `tag-guard.yml` | tag audit and issue on failure | `v*` tag push, daily, on demand from `main`, from `release.yml` |
@@ -19,8 +19,9 @@ Operations, CI and release material for the people who run this repository. User
 - **Pinning.** Every action and reusable workflow is pinned to a full commit SHA, resolved from its upstream repository, with a `# vX.Y.Z` comment. Tags, including floating major-version tags, can be moved, so a tag pin does not fix what runs. The shared code-scan workflow (`entur/gha-security`) is pinned by SHA as well; that also pins the local actions it references with `$/`.
 - **Permissions.** Every workflow sets `permissions: {}` at the top and grants permissions per job. Checkouts use `persist-credentials: false`. There are no caches, no repository secrets, no `secrets: inherit` and no `pull_request_target`, and `GOTOOLCHAIN: local` is set so the matrix runs exactly the Go versions it names.
 - **CodeQL.**
-  - Pull requests: a local job (`go` with a manual build, plus `actions`) using the same queries and categories as the shared workflow.
-  - `main` and the weekly run: the shared workflow, granted exactly the permission union its jobs declare at the pinned SHA.
+  - Once per release, not on every pull request. CodeQL is therefore not a required check.
+  - The release-please pull request: a local job (`go` with a manual build, plus `actions`) using the same queries and categories as the shared workflow.
+  - The release commit on `main`, and a manual run from `main`: the shared workflow, granted exactly the permission union its jobs declare at the pinned SHA.
   - Why not the shared workflow on pull requests: its scanner job reads an allowlist from the checked-out tree and can dismiss alerts, so it must not run on contributed code. Do not add that allowlist file to this repository.
   - When Dependabot bumps the shared workflow, re-read its job permissions and update the grant.
 - **Workflow checks.** Run `actionlint` and `zizmor --offline .github/workflows` after every workflow change; CI runs zizmor too.
@@ -66,7 +67,7 @@ Scorecard runs weekly with published results. Its Signed-Releases check ignores 
 - [ ] **Ruleset `main`:**
   - pull request required, 1 approval, code-owner review, dismiss stale approvals, approval of the latest push, conversation resolution;
   - squash merge only, linear history, signed commits;
-  - required checks: the CI jobs above, `CodeQL (go)`, `CodeQL (actions)`, and the code-scanning results gate;
+  - required checks: the CI jobs above (CodeQL runs once per release and is not required);
   - block force pushes and deletion; no bypass actors.
 - [ ] **Ruleset `v*` tags:** restrict updates and deletions, block force pushes. Restricting tag creation needs a release GitHub App as the only bypass actor, because `GITHUB_TOKEN` cannot be one. Until then the tag audit detects stray tags.
 - [ ] **Immutable releases** enabled before the first release (they apply only to later releases).

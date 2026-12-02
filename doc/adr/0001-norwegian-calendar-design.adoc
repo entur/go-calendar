@@ -202,6 +202,13 @@ days
 * Private vulnerability reporting, Dependabot alerts and security updates, secret scanning and push protection. Squash merge only; delete head branches. The owning team in `CODEOWNERS` has admin access.
 * Release-PR runs created by `GITHUB_TOKEN` start in an approval-required state; a write user approves them before merging. A repository-scoped release GitHub App (org admin) is later hardening: it removes the approval step and allows "restrict tag creation".
 
+=== Amendment (2026-12-02): CodeQL once per release
+
+`codeql.yml` keeps both paths, but runs once per release instead of on every pull request and push: the native job on
+the release-please pull request, and the shared code-scan workflow on the release commit on `main` (or a manual run
+from `main`). The weekly run is dropped. `CodeQL (go)`, `CodeQL (actions)` and the code-scanning results gate are no
+longer required checks of the `main` ruleset, since ordinary pull requests no longer produce them.
+
 == Consequences
 
 === Positive
