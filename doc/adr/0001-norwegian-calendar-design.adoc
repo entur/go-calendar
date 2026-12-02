@@ -4,7 +4,7 @@ Date: 2026-11-01
 
 == Status
 
-Accepted. Amended the same day after a correctness review (coverage wording, the 2043-05-17 `Sondag` case, `Range` errors, location errors for `Date.In`, retained rules fixtures, the snapshot reader contract, scheduled tag audits and the Scorecard wording) and after the first code review (a fixed format-1 registry for snapshots, release-please provenance in the tag audit, a strict `-verify-sha256`, and adjacent-identifier rules comparisons). The `Kind` constants are `KindHelligdag`, `KindHoytidsdag` and `KindCustomary`: the unprefixed `Customary` would collide with the `Customary()` set function.
+Accepted. Amended the same day after a correctness review (coverage wording, the 2043-05-17 `Sondag` case, `Range` errors, location errors for `Date.In`, retained rules fixtures, the snapshot reader contract, scheduled tag audits and the Scorecard wording) and after the first code review (a fixed format-1 registry for snapshots, release-please provenance in the tag audit, a strict `-verify-sha256`, and adjacent-identifier rules comparisons). The `Kind` constants are `KindHelligdag`, `KindHoytidsdag` and `KindCustomary`: the unprefixed `Customary` would collide with the `Customary()` set function. Amended 2026-12-02: the tag audit (`tag-guard.yml`, `.github/scripts/tag-audit.sh`) is removed. It only detected stray tags after publication, which does not undo them, and it raised false alarms; a bad version is retracted.
 
 == Context
 
