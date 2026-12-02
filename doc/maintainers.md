@@ -6,11 +6,10 @@ Operations, CI and release material for the people who run this repository. User
 
 | Workflow | Jobs | When |
 |---|---|---|
-| `ci.yml` | `test (floor)`, `test (stable)`, `test-386`, `lint`, `vuln`, `fuzz (…)` ×4, `scripts`, `zizmor` | pull requests, pushes to `main`, weekly |
+| `ci.yml` | `test (floor)`, `test (stable)`, `test-386`, `lint`, `vuln`, `fuzz (…)` ×4, `zizmor` | pull requests, pushes to `main`, weekly |
 | `codeql.yml` | `CodeQL (go)`, `CodeQL (actions)` on pull requests; the shared code-scan workflow on `main` and weekly | as stated |
 | `scorecard.yml` | OpenSSF Scorecard | pushes to `main`, weekly |
-| `release.yml` | release-please, `verify-module`, tag audit | pushes to `main` |
-| `tag-guard.yml` | tag audit and issue on failure | `v*` tag push, daily, on demand from `main`, from `release.yml` |
+| `release.yml` | release-please, `verify-module` | pushes to `main` |
 
 `test (floor)` runs the exact Go version in `go.mod`'s `go` directive, and `test (stable)` the latest Go release. Weekly runs fuzz each target for 10 minutes instead of 20 seconds and refresh the vulnerability data.
 
@@ -40,22 +39,10 @@ Operations, CI and release material for the people who run this repository. User
    - downloads the version through proxy.golang.org, which records it in sum.golang.org;
    - checks that its `h1:` hash equals `modhash -rev <tag>` of the tagged tree;
    - runs `gh release verify`.
-3. The release workflow then runs the tag audit explicitly, because a tag pushed with `GITHUB_TOKEN` does not trigger `tag-guard.yml`.
-4. **A bad release** is fixed forward:
+3. **A bad release** is fixed forward:
    - a `fix:` pull request adds `retract vX.Y.Z // reason` to `go.mod`;
    - a maintainer edits the GitHub release title to say "retracted";
    - tags are never deleted or moved.
-
-## Tag audit
-
-`.github/scripts/tag-audit.sh` checks every `v*` tag with read-only API calls. Each tag must point at a commit that:
-
-- has the release-please release subject for its version;
-- is on `main`;
-- records that version in `.release-please-manifest.json`;
-- came from a merged `release-please--branches--main` pull request by an allowed author.
-
-The allowed authors are `ALLOWED_RELEASE_AUTHORS` at the top of the script; add the release App's bot login there when one is introduced. `.github/scripts/tag-audit_test.sh` tests the script against a fake `gh`. A failed audit opens an issue. The audit detects stray tags after they are created; it does not prevent their publication or consumption.
 
 ## Scorecard
 
@@ -68,7 +55,7 @@ Scorecard runs weekly with published results. Its Signed-Releases check ignores 
   - squash merge only, linear history, signed commits;
   - required checks: the CI jobs above, `CodeQL (go)`, `CodeQL (actions)`, and the code-scanning results gate;
   - block force pushes and deletion; no bypass actors.
-- [ ] **Ruleset `v*` tags:** restrict updates and deletions, block force pushes. Restricting tag creation needs a release GitHub App as the only bypass actor, because `GITHUB_TOKEN` cannot be one. Until then the tag audit detects stray tags.
+- [ ] **Ruleset `v*` tags:** restrict updates and deletions, block force pushes. Restricting tag creation needs a release GitHub App as the only bypass actor, because `GITHUB_TOKEN` cannot be one. A stray tag is not detected automatically; a bad version is retracted.
 - [ ] **Immutable releases** enabled before the first release (they apply only to later releases).
 - [ ] **Actions settings:**
   - read-only default token;
