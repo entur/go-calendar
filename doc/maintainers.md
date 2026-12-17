@@ -8,7 +8,6 @@ Operations, CI and release material for the people who run this repository. User
 |---|---|---|
 | `ci.yml` | `test (floor)`, `test (stable)`, `test-386`, `lint`, `vuln`, `fuzz (…)` ×4, `scripts`, `zizmor` | pull requests, pushes to `main`, weekly |
 | `codeql.yml` | `CodeQL (go)`, `CodeQL (actions)` on pull requests; the shared code-scan workflow on `main` and weekly | as stated |
-| `scorecard.yml` | OpenSSF Scorecard | pushes to `main`, weekly |
 | `release.yml` | release-please, `verify-module`, tag audit | pushes to `main` |
 | `tag-guard.yml` | tag audit and issue on failure | `v*` tag push, daily, on demand from `main`, from `release.yml` |
 
@@ -57,10 +56,6 @@ Operations, CI and release material for the people who run this repository. User
 
 The allowed authors are `ALLOWED_RELEASE_AUTHORS` at the top of the script; add the release App's bot login there when one is introduced. `.github/scripts/tag-audit_test.sh` tests the script against a fake `gh`. A failed audit opens an issue. The audit detects stray tags after they are created; it does not prevent their publication or consumption.
 
-## Scorecard
-
-Scorecard runs weekly with published results. Its Signed-Releases check ignores source-only releases and may report an inconclusive or not-applicable result, because this module publishes no release assets. Record the result from the pinned Scorecard version rather than expecting a particular score.
-
 ## Repository settings checklist (repository admin, before the first release)
 
 - [ ] **Ruleset `main`:**
@@ -77,7 +72,6 @@ Scorecard runs weekly with published results. Its Signed-Releases check ignores 
   - require full-length SHA pins once a test pull request shows that the shared code-scan workflow's `$/` references pass.
 - [ ] **Security features:** private vulnerability reporting, Dependabot alerts and security updates, secret scanning and push protection.
 - [ ] **Merging:** squash merge only; delete head branches on merge. The owning team (see `CODEOWNERS`) has admin access.
-- [ ] **Scorecard:** record the first result.
 
 ## Organisation-admin follow-ups
 
