@@ -17,7 +17,6 @@ golangci-lint run                            # v2.15.0, .golangci.yaml
 go -C tools tool govulncheck -C .. ./...
 go test -run='^$' -fuzz='^FuzzParseDate$' -fuzztime=20s .   # also FuzzAddDays, FuzzNewRange, ./snapshot FuzzParse
 actionlint && uvx zizmor@1.31.1 --offline .github/
-shellcheck .github/scripts/*.sh && bash .github/scripts/tag-audit_test.sh
 ```
 
 Tests never use the network.
